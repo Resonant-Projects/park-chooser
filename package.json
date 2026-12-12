@@ -45,7 +45,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.6",
-		"@convex-dev/eslint-plugin": "^5.0.1",
+		"@convex-dev/eslint-plugin": "^6.0.0",
 		"@tanstack/devtools-vite": "^0.8.6",
 		"@tanstack/eslint-plugin-query": "^5.107.1",
 		"@tanstack/eslint-plugin-router": "^1.162.0",
