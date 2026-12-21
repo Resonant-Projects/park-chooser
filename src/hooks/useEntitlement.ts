@@ -4,11 +4,7 @@ import { api } from "../../convex/_generated/api";
 import { getEffectiveTier, TIER_LIMITS } from "../../convex/lib/entitlements";
 import { useAuth } from "../integrations/clerk/provider";
 
-const ENTITLEMENT_TIME_BUCKET_MS = 60_000;
-
-function getCurrentTimeBucket(): number {
-	return Math.floor(Date.now() / ENTITLEMENT_TIME_BUCKET_MS) * ENTITLEMENT_TIME_BUCKET_MS;
-}
+const ENTITLEMENT_REFRESH_INTERVAL_MS = 60_000;
 
 /**
  * Hook combining Clerk's plan helper with Convex billing state.
@@ -20,11 +16,11 @@ export function useEntitlement() {
 	const convexEntitlement = useQuery(api.entitlements.getMyEntitlement);
 	// Derive time-sensitive effectiveTier on the client so the Convex query stays deterministic
 	// and never re-subscribes on timer ticks, while still picking up periodEnd expirations.
-	const [now, setNow] = useState(getCurrentTimeBucket);
+	const [now, setNow] = useState(Date.now);
 	useEffect(() => {
 		const interval = setInterval(() => {
-			setNow(getCurrentTimeBucket());
-		}, ENTITLEMENT_TIME_BUCKET_MS);
+			setNow(Date.now());
+		}, ENTITLEMENT_REFRESH_INTERVAL_MS);
 		return () => clearInterval(interval);
 	}, []);
 
