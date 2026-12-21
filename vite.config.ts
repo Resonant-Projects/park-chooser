@@ -5,11 +5,11 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
-import viteTsConfigPaths from "vite-tsconfig-paths";
 import { requireBuildEnv } from "./build/require-build-env.ts";
 
 const config = defineConfig({
 	resolve: {
+		tsconfigPaths: true,
 		alias: {
 			"@": fileURLToPath(new URL("./src", import.meta.url)),
 		},
@@ -19,10 +19,6 @@ const config = defineConfig({
 		requireBuildEnv(),
 		devtools(),
 		nitro(),
-		// this is the plugin that enables path aliases
-		viteTsConfigPaths({
-			projects: ["./tsconfig.json"],
-		}),
 		tailwindcss(),
 		tanstackStart({
 			prerender: {
