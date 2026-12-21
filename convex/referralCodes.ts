@@ -186,8 +186,8 @@ export const getCodeByString = internalQuery({
  * Get current user's referral stats (referred users, rewards earned).
  */
 export const getMyReferralStats = query({
-	args: {},
-	handler: async (ctx) => {
+	args: { now: v.number() },
+	handler: async (ctx, args) => {
 		const user = await getUserFromIdentity(ctx);
 		if (!user) {
 			return null;
@@ -211,8 +211,7 @@ export const getMyReferralStats = query({
 			.collect();
 
 		// Check for active bonus days
-		const now = Date.now();
-		const activeBonusDays = rewards.find((r) => r.bonusDaysEnd && r.bonusDaysEnd > now);
+		const activeBonusDays = rewards.find((r) => r.bonusDaysEnd && r.bonusDaysEnd > args.now);
 
 		return {
 			totalReferrals: referrals.length,

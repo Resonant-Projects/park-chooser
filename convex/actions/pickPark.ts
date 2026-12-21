@@ -4,7 +4,12 @@ import { ConvexError } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { action, env } from "../_generated/server";
-import { createLimitError, ENTITLEMENT_ERRORS, getNextMidnightUTC } from "../lib/entitlements";
+import {
+	createLimitError,
+	ENTITLEMENT_ERRORS,
+	getNextMidnightUTC,
+	getTodayDateString,
+} from "../lib/entitlements";
 import { loadFreshPhotos } from "../lib/googleMaps";
 
 export interface PickedPark {
@@ -45,6 +50,8 @@ export const pickPark = action({
 		// Check daily pick limit
 		const pickCheck = await ctx.runQuery(internal.entitlements.checkCanPickToday, {
 			userId: user._id,
+			now: Date.now(),
+			today: getTodayDateString(),
 		});
 
 		if (!pickCheck.canPick) {

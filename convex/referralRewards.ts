@@ -113,13 +113,16 @@ export const markDiscountUsed = internalMutation({
  * Retained for compatibility with legacy referral reward records.
  */
 export const hasActiveBonusDays = internalQuery({
-	args: { userId: v.id("users") },
+	args: {
+		userId: v.id("users"),
+		now: v.number(),
+	},
 	handler: async (ctx, args) => {
-		const now = Date.now();
-
 		const activeBonus = await ctx.db
 			.query("referralRewards")
-			.withIndex("by_user_active", (q) => q.eq("userId", args.userId).gt("bonusDaysEnd", now))
+			.withIndex("by_user_active", (q) =>
+				q.eq("userId", args.userId).gt("bonusDaysEnd", args.now)
+			)
 			.first();
 
 		if (activeBonus?.bonusDaysEnd) {

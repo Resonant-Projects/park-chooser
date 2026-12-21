@@ -62,6 +62,7 @@ export const processReferralConversion = internalAction({
 		// Check referrer's reward limits
 		const limitCheck = await ctx.runQuery(internal.referrals.checkRewardLimits, {
 			userId: referrerId,
+			now: Date.now(),
 		});
 
 		if (!limitCheck.canReceiveReward) {

@@ -1,117 +1,138 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { getEffectiveTier } from "./entitlements";
 
 describe("getEffectiveTier", () => {
-	const now = Date.now();
+	const now = 1_700_000_000_000;
 	const oneDay = 24 * 60 * 60 * 1000;
-
-	beforeEach(() => {
-		vi.useFakeTimers();
-		vi.setSystemTime(now);
-	});
-
-	afterEach(() => {
-		vi.useRealTimers();
-	});
 
 	it("returns premium for active premium subscription", () => {
 		expect(
-			getEffectiveTier({
-				tier: "premium",
-				status: "active",
-				periodEnd: now + oneDay * 30,
-			})
+			getEffectiveTier(
+				{
+					tier: "premium",
+					status: "active",
+					periodEnd: now + oneDay * 30,
+				},
+				now
+			)
 		).toBe("premium");
 	});
 
 	it("returns premium for canceled subscription with periodEnd in future", () => {
 		expect(
-			getEffectiveTier({
-				tier: "premium",
-				status: "canceled",
-				periodEnd: now + oneDay * 15, // 15 days remaining
-			})
+			getEffectiveTier(
+				{
+					tier: "premium",
+					status: "canceled",
+					periodEnd: now + oneDay * 15, // 15 days remaining
+				},
+				now
+			)
 		).toBe("premium");
 	});
 
 	it("returns free for canceled subscription with periodEnd in past", () => {
 		expect(
-			getEffectiveTier({
-				tier: "premium",
-				status: "canceled",
-				periodEnd: now - oneDay, // Expired yesterday
-			})
+			getEffectiveTier(
+				{
+					tier: "premium",
+					status: "canceled",
+					periodEnd: now - oneDay, // Expired yesterday
+				},
+				now
+			)
 		).toBe("free");
 	});
 
 	it("returns free for canceled subscription without periodEnd", () => {
 		expect(
-			getEffectiveTier({
-				tier: "premium",
-				status: "canceled",
-			})
+			getEffectiveTier(
+				{
+					tier: "premium",
+					status: "canceled",
+				},
+				now
+			)
 		).toBe("free");
 	});
 
 	it("returns premium for active trial with periodEnd in future", () => {
 		expect(
-			getEffectiveTier({
-				tier: "premium",
-				status: "active",
-				isFreeTrial: true,
-				periodEnd: now + oneDay * 7, // 7 day trial
-			})
+			getEffectiveTier(
+				{
+					tier: "premium",
+					status: "active",
+					isFreeTrial: true,
+					periodEnd: now + oneDay * 7, // 7 day trial
+				},
+				now
+			)
 		).toBe("premium");
 	});
 
 	it("returns free for canceled trial with periodEnd in past", () => {
 		expect(
-			getEffectiveTier({
-				tier: "premium",
-				status: "canceled",
-				isFreeTrial: true,
-				periodEnd: now - oneDay, // Trial expired
-			})
+			getEffectiveTier(
+				{
+					tier: "premium",
+					status: "canceled",
+					isFreeTrial: true,
+					periodEnd: now - oneDay, // Trial expired
+				},
+				now
+			)
 		).toBe("free");
 	});
 
 	it("returns premium for canceled trial still within trial period", () => {
 		expect(
-			getEffectiveTier({
-				tier: "premium",
-				status: "canceled",
-				isFreeTrial: true,
-				periodEnd: now + oneDay * 3, // 3 days left on canceled trial
-			})
+			getEffectiveTier(
+				{
+					tier: "premium",
+					status: "canceled",
+					isFreeTrial: true,
+					periodEnd: now + oneDay * 3, // 3 days left on canceled trial
+				},
+				now
+			)
 		).toBe("premium");
 	});
 
 	it("returns free for free tier regardless of status", () => {
 		expect(
-			getEffectiveTier({
-				tier: "free",
-				status: "active",
-			})
+			getEffectiveTier(
+				{
+					tier: "free",
+					status: "active",
+				},
+				now
+			)
 		).toBe("free");
 	});
 
 	it("returns free for past_due status", () => {
 		expect(
-			getEffectiveTier({
-				tier: "premium",
-				status: "past_due",
-				periodEnd: now + oneDay * 30,
-			})
+			getEffectiveTier(
+				{
+					tier: "premium",
+					status: "past_due",
+					periodEnd: now + oneDay * 30,
+				},
+				now
+			)
 		).toBe("free");
 	});
 
 	it("returns free for incomplete status", () => {
 		expect(
-			getEffectiveTier({
-				tier: "premium",
-				status: "incomplete",
-				periodEnd: now + oneDay * 30,
-			})
+			getEffectiveTier(
+				{
+					tier: "premium",
+					status: "incomplete",
+					periodEnd: now + oneDay * 30,
+				},
+				now
+			)
 		).toBe("free");
 	});
 });

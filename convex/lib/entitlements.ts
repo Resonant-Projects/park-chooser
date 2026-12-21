@@ -80,16 +80,18 @@ export function getTodayDateString(): string {
  * by the returned tier.
  *
  * @param entitlement - The user's entitlement record
+ * @param now - Current timestamp in milliseconds (passed in so Convex queries stay deterministic)
  * @returns The effective tier label ("free" or "premium")
  */
-export function getEffectiveTier(entitlement: {
-	tier: "free" | "premium";
-	status: string;
-	periodEnd?: number;
-	isFreeTrial?: boolean;
-}): Tier {
-	const now = Date.now();
-
+export function getEffectiveTier(
+	entitlement: {
+		tier: "free" | "premium";
+		status: string;
+		periodEnd?: number;
+		isFreeTrial?: boolean;
+	},
+	now: number
+): Tier {
 	// Active supporter subscription (paid or trial)
 	if (entitlement.tier === "premium" && entitlement.status === "active") {
 		return "premium";
