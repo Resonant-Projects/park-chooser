@@ -27,8 +27,12 @@ export const getTodaysPick = action({
 		const user = await ctx.runQuery(internal.users.getCurrentUserInternal);
 		if (!user) return null;
 
+		const todayStart = new Date();
+		todayStart.setUTCHours(0, 0, 0, 0);
+
 		const todaysPick = await ctx.runQuery(internal.picks.getTodaysPickForUser, {
 			userId: user._id,
+			todayStartMs: todayStart.getTime(),
 		});
 
 		if (!todaysPick) return null;

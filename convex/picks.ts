@@ -1,6 +1,5 @@
 import { v } from "convex/values";
 import { internalMutation, internalQuery, query } from "./_generated/server";
-import { getTodayDateString } from "./lib/entitlements";
 import { getUserFromIdentity } from "./lib/userHelpers";
 
 /**
@@ -59,16 +58,16 @@ export const recordPick = internalMutation({
  * Internal: Get today's pick for a user
  */
 export const getTodaysPickForUser = internalQuery({
-	args: { userId: v.id("users") },
+	args: {
+		userId: v.id("users"),
+		todayStartMs: v.number(),
+	},
 	handler: async (ctx, args) => {
-		const todayStart = new Date();
-		todayStart.setUTCHours(0, 0, 0, 0);
-
 		// Most recent pick from today (UTC), bounded by the index range
 		const picks = await ctx.db
 			.query("picks")
 			.withIndex("by_user_chosenAt", (q) =>
-				q.eq("userId", args.userId).gte("chosenAt", todayStart.getTime())
+				q.eq("userId", args.userId).gte("chosenAt", args.todayStartMs)
 			)
 			.order("desc")
 			.first();
@@ -109,18 +108,16 @@ export const getTodaysPickForUser = internalQuery({
  * Get today's pick count for user (for rate limiting display)
  */
 export const getTodaysPickCount = query({
-	args: {},
-	handler: async (ctx) => {
+	args: { date: v.string() },
+	handler: async (ctx, args) => {
 		const user = await getUserFromIdentity(ctx);
 		if (!user) {
 			return 0;
 		}
 
-		const today = getTodayDateString();
-
 		const dailyCount = await ctx.db
 			.query("dailyPickCounts")
-			.withIndex("by_user_date", (q) => q.eq("userId", user._id).eq("date", today))
+			.withIndex("by_user_date", (q) => q.eq("userId", user._id).eq("date", args.date))
 			.unique();
 
 		return dailyCount?.pickCount ?? 0;

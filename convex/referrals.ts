@@ -173,7 +173,10 @@ export const markExpiredReferrals = internalMutation({
  * Max 12 months total rewards, max 3 per month.
  */
 export const checkRewardLimits = internalQuery({
-	args: { userId: v.id("users") },
+	args: {
+		userId: v.id("users"),
+		now: v.number(),
+	},
 	handler: async (ctx, args) => {
 		const rewards = await ctx.db
 			.query("referralRewards")
@@ -186,7 +189,7 @@ export const checkRewardLimits = internalQuery({
 		}
 
 		// Max 3 per month
-		const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
+		const thirtyDaysAgo = args.now - 30 * 24 * 60 * 60 * 1000;
 		const recentRewards = rewards.filter((r) => r.grantedAt > thirtyDaysAgo);
 		if (recentRewards.length >= 3) {
 			return { canReceiveReward: false, reason: "monthly_limit_reached" };

@@ -12,8 +12,9 @@ export const checkRateLimit = query({
 	args: {
 		identifier: v.string(),
 		action: v.string(),
+		now: v.number(),
 	},
-	handler: async (ctx, { identifier, action }) => {
+	handler: async (ctx, { identifier, action, now }) => {
 		const record = await ctx.db
 			.query("rateLimits")
 			.withIndex("by_identifier_action", (q) =>
@@ -25,7 +26,6 @@ export const checkRateLimit = query({
 			return { isLimited: false, remaining: getMaxForAction(action) };
 		}
 
-		const now = Date.now();
 		const windowExpired = now - record.windowStart > RATE_LIMIT_WINDOW_MS;
 
 		if (windowExpired) {

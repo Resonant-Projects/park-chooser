@@ -40,21 +40,13 @@ export const getMyEntitlement = query({
 			return {
 				tier: "free" as const,
 				status: "active" as const,
-				effectiveTier: "free" as const,
-				limits: TIER_LIMITS.free,
 				periodStart: undefined,
 				periodEnd: undefined,
 				isFreeTrial: undefined,
 			};
 		}
 
-		const effectiveTier = getEffectiveTier(entitlement);
-
-		return {
-			...entitlement,
-			effectiveTier,
-			limits: TIER_LIMITS[effectiveTier],
-		};
+		return entitlement;
 	},
 });
 
@@ -75,7 +67,11 @@ export const getEntitlementByUserId = internalQuery({
  * Internal: Check if user can pick today
  */
 export const checkCanPickToday = internalQuery({
-	args: { userId: v.id("users") },
+	args: {
+		userId: v.id("users"),
+		now: v.number(),
+		today: v.string(),
+	},
 	handler: async (ctx, args) => {
 		const entitlement = await ctx.db
 			.query("userEntitlements")
@@ -84,7 +80,7 @@ export const checkCanPickToday = internalQuery({
 
 		// Limits are no longer gated by billing state, but we still compute the effective
 		// tier so the caller can show accurate supporter messaging when needed.
-		const tier = entitlement ? getEffectiveTier(entitlement) : "free";
+		const tier = entitlement ? getEffectiveTier(entitlement, args.now) : "free";
 		const limit = TIER_LIMITS[tier].picksPerDay;
 
 		// Unlimited tiers can always pick.
@@ -93,10 +89,9 @@ export const checkCanPickToday = internalQuery({
 		}
 
 		// Check today's pick count
-		const today = getTodayDateString();
 		const dailyCount = await ctx.db
 			.query("dailyPickCounts")
-			.withIndex("by_user_date", (q) => q.eq("userId", args.userId).eq("date", today))
+			.withIndex("by_user_date", (q) => q.eq("userId", args.userId).eq("date", args.today))
 			.unique();
 
 		const currentCount = dailyCount?.pickCount ?? 0;
